@@ -1,0 +1,5 @@
+[project]
+project_id = "your-project-id"
+
+[functions.auto-absent]
+verify_jwt = false
