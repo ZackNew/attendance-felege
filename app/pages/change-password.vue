@@ -46,8 +46,8 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'default' })
 
-const { changePassword, roleDashboard, appUser } = useAuth()
-const { log } = useAudit()
+const { changePassword, signOut } = useAuth()
+// const { log } = useAudit()
 const form = reactive({ password: '', confirm: '' })
 const loading = ref(false)
 const errorMsg = ref('')
@@ -58,13 +58,11 @@ async function handleChange() {
     errorMsg.value = 'Passwords do not match'
     return
   }
-  // Capture role BEFORE the password change mutates the session
-  const dest = roleDashboard()
   loading.value = true
   try {
     await changePassword(form.password)
-    await log('forced_password_changed', 'user', appUser.value?.id)
-    await navigateTo(dest, { replace: true })
+    // await log('forced_password_changed', 'user', appUser.value?.id)
+    await signOut()
   } catch (e: unknown) {
     errorMsg.value = e instanceof Error ? e.message : 'Failed to update password'
   } finally {

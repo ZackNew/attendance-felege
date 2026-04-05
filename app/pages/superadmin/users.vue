@@ -127,7 +127,7 @@ interface UserRow {
 }
 
 const supabase = useSupabaseClient() as any
-const { log } = useAudit()
+// const { log } = useAudit()
 const { success, error: toastError } = useToast()
 
 const users = ref<UserRow[]>([])
@@ -206,14 +206,14 @@ async function saveUser() {
           classIds: form.classIds,
         },
       })
-      await log('user_edited', 'user', editTarget.value.id, { role: form.role })
+      // await log('user_edited', 'user', editTarget.value.id, { role: form.role })
       success('User updated')
     } else {
       const result = await $fetch('/api/admin/users/create', {
         method: 'POST',
         body: { username: form.username, role: form.role, classIds: form.classIds, tempPassword: form.tempPassword },
       }) as { userId: string }
-      await log('user_created', 'user', result.userId, { role: form.role, username: form.username })
+      // await log('user_created', 'user', result.userId, { role: form.role, username: form.username })
       success('User created')
     }
     showModal.value = false
@@ -240,7 +240,7 @@ async function doReset() {
         tempPassword: resetPassword.value,
       },
     })
-    await log('password_reset', 'user', resetTarget.value.id)
+    // await log('password_reset', 'user', resetTarget.value.id)
     success('Password reset — user must change on next login')
     showReset.value = false
     await loadData()

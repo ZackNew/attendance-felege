@@ -87,7 +87,7 @@ async function loadSessions(userId: string) {
 
   const [{ data: cls }, { data: sess }, { data: att }, { data: stu }] = await Promise.all([
     supabase.from('classes').select('id, name').in('id', classIds),
-    supabase.from('sessions').select('*').in('class_id', classIds).order('start_time', { ascending: false }),
+    supabase.from('sessions').select('*').in('class_id', classIds).order('start_time', { ascending: true }),
     supabase.from('attendance').select('session_id, status').in(
       'session_id',
       ((await supabase.from('sessions').select('id').in('class_id', classIds)).data ?? []).map((s: any) => s.id as string)

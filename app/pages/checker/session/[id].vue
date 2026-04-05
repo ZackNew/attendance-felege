@@ -109,7 +109,7 @@ definePageMeta({ layout: 'checker' })
 const route = useRoute()
 const supabase = useSupabaseClient() as any
 const { appUser } = useAuth()
-const { log } = useAudit()
+// const { log } = useAudit()
 const { error: toastError } = useToast()
 
 const sessionId = route.params.id as string
@@ -189,7 +189,7 @@ async function markPresent(student: typeof students.value[0]) {
     if (error) throw error
 
     attendanceMap.value.set(student.id, { status, marked_at: new Date().toISOString(), id: '' })
-    await log('attendance_marked', 'attendance', `${sessionId}:${student.id}`, { status, student_id: student.student_id })
+    // await log('attendance_marked', 'attendance', `${sessionId}:${student.id}`, { status, student_id: student.student_id })
     searchQuery.value = ''
     nextTick(() => searchInput.value?.focus())
   } catch (e: unknown) {
@@ -200,10 +200,9 @@ async function markPresent(student: typeof students.value[0]) {
 async function undoMark(student: typeof students.value[0]) {
   marking.value = student.id
   try {
-    const old = attendanceMap.value.get(student.id)
     await supabase.from('attendance').delete().eq('session_id', sessionId).eq('student_id', student.id)
     attendanceMap.value.delete(student.id)
-    await log('attendance_corrected', 'attendance', `${sessionId}:${student.id}`, { old_status: old?.status, new_status: 'unmarked' })
+    // await log('attendance_corrected', 'attendance', `${sessionId}:${student.id}`, { old_status: old?.status, new_status: 'unmarked' })
   } finally { marking.value = null }
 }
 

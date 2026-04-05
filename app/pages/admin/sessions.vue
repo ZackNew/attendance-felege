@@ -60,7 +60,7 @@ async function loadData(userId: string) {
 
   const [{ data: cls }, { data: sess }] = await Promise.all([
     supabase.from('classes').select('id, name').in('id', classIds).eq('is_active', true).order('name'),
-    supabase.from('sessions').select('*').in('class_id', classIds).order('start_time', { ascending: false }),
+    supabase.from('sessions').select('*').in('class_id', classIds).order('start_time', { ascending: true }),
   ])
 
   classes.value = (cls ?? []) as { id: string; name: string }[]

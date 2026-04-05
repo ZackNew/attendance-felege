@@ -105,7 +105,7 @@ interface ClassRow {
 interface UserRow { id: string; username: string; role: string; isActive?: boolean }
 
 const supabase = useSupabaseClient() as any
-const { log } = useAudit()
+// const { log } = useAudit()
 const { success, error: toastError } = useToast()
 
 const classes = ref<ClassRow[]>([])
@@ -152,11 +152,11 @@ async function saveClass() {
   try {
     if (editing.value) {
       await supabase.from('classes').update({ name: form.name, updated_at: new Date().toISOString() }).eq('id', editing.value.id)
-      await log('class_edited', 'class', editing.value.id, { name: form.name })
+      // await log('class_edited', 'class', editing.value.id, { name: form.name })
       success('Class updated')
     } else {
       const { data } = await supabase.from('classes').insert({ name: form.name }).select().single()
-      await log('class_created', 'class', data?.id, { name: form.name })
+      // await log('class_created', 'class', data?.id, { name: form.name })
       success('Class created')
     }
     showModal.value = false
@@ -167,7 +167,7 @@ async function saveClass() {
 
 async function toggleActive(cls: ClassRow) {
   await supabase.from('classes').update({ is_active: !cls.is_active }).eq('id', cls.id)
-  await log(cls.is_active ? 'class_deactivated' : 'class_activated', 'class', cls.id)
+  // await log(cls.is_active ? 'class_deactivated' : 'class_activated', 'class', cls.id)
   success(cls.is_active ? 'Class deactivated' : 'Class activated')
   await loadClasses()
 }
@@ -205,7 +205,7 @@ async function saveAssignments() {
     const checkerRows = [...assignedCheckers.value].map(uid => ({ class_id: cid, user_id: uid }))
     if (adminRows.length) await supabase.from('class_admins').insert(adminRows)
     if (checkerRows.length) await supabase.from('class_checkers').insert(checkerRows)
-    await log('class_assignment_changed', 'class', cid)
+    // await log('class_assignment_changed', 'class', cid)
     success('Assignments saved')
     showAssign.value = false
     await loadClasses()

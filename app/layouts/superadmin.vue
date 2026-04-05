@@ -81,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { LayoutDashboard, Users, BookOpen, ClipboardList, LogOut as LogOutIcon, Menu as MenuIcon } from 'lucide-vue-next'
+import { LayoutDashboard, Users, BookOpen, LogOut as LogOutIcon, Menu as MenuIcon } from 'lucide-vue-next'
 
 const route = useRoute()
 const { appUser, signOut } = useAuth()
@@ -91,7 +91,7 @@ const navItems = [
   { to: '/superadmin',        label: 'Dashboard', icon: LayoutDashboard },
   { to: '/superadmin/classes', label: 'Classes',   icon: BookOpen },
   { to: '/superadmin/users',   label: 'Users',     icon: Users },
-  { to: '/superadmin/audit',   label: 'Audit Log', icon: ClipboardList },
+  // { to: '/superadmin/audit',   label: 'Audit Log', icon: ClipboardList },
 ]
 
 function isActive(path: string) {

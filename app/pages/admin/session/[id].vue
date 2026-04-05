@@ -103,7 +103,7 @@ definePageMeta({ layout: 'classadmin' })
 
 const route = useRoute()
 const supabase = useSupabaseClient() as any
-const { log } = useAudit()
+// const { log } = useAudit()
 const { success } = useToast()
 
 const sessionId = route.params.id as string
@@ -159,7 +159,7 @@ async function saveEdit() {
       grace_minutes: editForm.graceMinutes,
       updated_at: new Date().toISOString(),
     }).eq('id', sessionId)
-    await log('session_edited', 'session', sessionId)
+    // await log('session_edited', 'session', sessionId)
     success('Session updated')
     showEdit.value = false
     await loadData()
@@ -168,7 +168,7 @@ async function saveEdit() {
 
 async function cancelSession() {
   await supabase.from('sessions').update({ is_cancelled: true }).eq('id', sessionId)
-  await log('session_cancelled', 'session', sessionId)
+  // await log('session_cancelled', 'session', sessionId)
   success('Session cancelled')
   await loadData()
 }

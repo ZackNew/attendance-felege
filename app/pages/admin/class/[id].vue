@@ -141,7 +141,7 @@ definePageMeta({ layout: 'classadmin' })
 const route = useRoute()
 const supabase = useSupabaseClient() as any
 const { appUser } = useAuth()
-const { log } = useAudit()
+// const { log } = useAudit()
 const { success, error: toastError } = useToast()
 
 const classId = route.params.id as string
@@ -194,11 +194,11 @@ async function saveStudent() {
   try {
     if (editStudent.value) {
       await supabase.from('students').update({ name: studentForm.name, updated_at: new Date().toISOString() }).eq('id', editStudent.value.id)
-      await log('student_edited', 'student', editStudent.value.id, { name: studentForm.name })
+      // await log('student_edited', 'student', editStudent.value.id, { name: studentForm.name })
     } else {
       const { data, error } = await supabase.from('students').insert({ class_id: classId, name: studentForm.name, student_id: studentForm.studentId }).select().single()
       if (error) { studentError.value = error.message.includes('unique') ? 'Student ID already exists in this class' : error.message; return }
-      await log('student_added', 'student', data?.id, { name: studentForm.name, student_id: studentForm.studentId, class_id: classId })
+      // await log('student_added', 'student', data?.id, { name: studentForm.name, student_id: studentForm.studentId, class_id: classId })
     }
     success(editStudent.value ? 'Student updated' : 'Student added')
     showStudentModal.value = false
@@ -209,7 +209,7 @@ async function saveStudent() {
 async function removeStudent(s: typeof students.value[0]) {
   if (!confirm(`Remove ${s.name}? Their attendance history will be preserved.`)) return
   await supabase.from('students').update({ is_active: false }).eq('id', s.id)
-  await log('student_removed', 'student', s.id, { class_id: classId })
+  // await log('student_removed', 'student', s.id, { class_id: classId })
   success('Student removed')
   await loadStudents()
 }
@@ -249,7 +249,7 @@ async function saveSession() {
       await supabase.from('sessions').insert(rows)
     }
 
-    await log('session_created', 'session', data?.id, { class_id: classId, start_time: sessionForm.startTime, recurring: sessionForm.isRecurring })
+    // await log('session_created', 'session', data?.id, { class_id: classId, start_time: sessionForm.startTime, recurring: sessionForm.isRecurring })
     success('Session created')
     showSessionModal.value = false
     await loadSessions()
