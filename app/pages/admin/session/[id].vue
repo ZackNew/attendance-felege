@@ -97,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
 
 definePageMeta({ layout: 'classadmin' })
 
@@ -173,18 +173,74 @@ async function cancelSession() {
   await loadData()
 }
 
-function exportExcel() {
-  const rows = attendance.value.map(a => ({
-    'Student Name': a.studentName,
-    'Student ID': a.studentCustomId,
-    'Session Date': formatDateTime(session.value!.start_time as string),
-    'Status': a.status,
-    'Time Marked': a.marked_at ? formatTime(a.marked_at) : '',
-  }))
-  const ws = XLSX.utils.json_to_sheet(rows)
-  const wb = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(wb, ws, 'Attendance')
-  XLSX.writeFile(wb, `attendance-${sessionId}.xlsx`)
+async function exportExcel() {
+  // Sort: present first (by time), then late (by time), then absent last
+  const sorted = [...attendance.value].sort((a, b) => {
+    const order = { present: 0, late: 1, absent: 2 }
+    const oa = order[a.status as keyof typeof order] ?? 3
+    const ob = order[b.status as keyof typeof order] ?? 3
+    if (oa !== ob) return oa - ob
+    if (!a.marked_at && !b.marked_at) return 0
+    if (!a.marked_at) return 1
+    if (!b.marked_at) return -1
+    return new Date(a.marked_at).getTime() - new Date(b.marked_at).getTime()
+  })
+
+  const wb = new ExcelJS.Workbook()
+  const ws = wb.addWorksheet('Attendance')
+
+  ws.columns = [
+    { header: 'Student Name', key: 'name',    width: 28 },
+    { header: 'Student ID',   key: 'id',      width: 16 },
+    { header: 'Session Date', key: 'date',    width: 24 },
+    { header: 'Status',       key: 'status',  width: 12 },
+    { header: 'Time Marked',  key: 'time',    width: 14 },
+  ]
+
+  // Style header row
+  ws.getRow(1).eachCell(cell => {
+    cell.font = { bold: true }
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }
+  })
+
+  const sessionDate = formatDateTime(session.value!.start_time as string)
+
+  sorted.forEach(a => {
+    const row = ws.addRow({
+      name:   a.studentName,
+      id:     a.studentCustomId,
+      date:   sessionDate,
+      status: a.status.charAt(0).toUpperCase() + a.status.slice(1),
+      time:   a.marked_at ? formatTime(a.marked_at) : '—',
+    })
+
+    // Color the entire row based on status
+    const bgColor =
+      a.status === 'absent' ? 'FFFEE2E2' :  // red-100
+      a.status === 'late'   ? 'FFFFEDD5' :  // orange-100
+                              'FFF0FDF4'    // green-100
+
+    const textColor =
+      a.status === 'absent' ? 'FFB91C1C' :  // red-700
+      a.status === 'late'   ? 'FFEA580C' :  // orange-600
+                              'FF15803D'    // green-700
+
+    row.eachCell(cell => {
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgColor } }
+    })
+    // Bold color on the status cell specifically
+    const statusCell = row.getCell('status')
+    statusCell.font = { bold: true, color: { argb: textColor } }
+  })
+
+  const buf = await wb.xlsx.writeBuffer()
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `attendance-${sessionId}.xlsx`
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 function statusBadge(s: string) {
